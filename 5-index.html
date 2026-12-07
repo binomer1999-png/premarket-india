@@ -1,0 +1,499 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b1020">
+<title>لوحة قبل الفتح · السوق الهندي</title>
+<style>
+  :root{
+    --bg:#0b1020; --card:#141a2e; --card2:#1a2138; --line:#242c46;
+    --txt:#eef1f8; --dim:#98a2bd; --green:#22c55e; --red:#ef4444; --amber:#f59e0b;
+    --gold:#d4af37;
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0}
+  body{
+    background:var(--bg); color:var(--txt);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Noto Kufi Arabic",Tahoma,Arial,sans-serif;
+    font-size:16px; line-height:1.5;
+    padding:0 0 calc(24px + env(safe-area-inset-bottom));
+  }
+  .wrap{max-width:520px; margin:0 auto; padding:0 14px}
+  a{color:#8ab4ff; text-decoration:none}
+  .num{direction:ltr; unicode-bidi:isolate; font-variant-numeric:tabular-nums; display:inline-block}
+
+  /* ===== top bar ===== */
+  header{
+    position:sticky; top:0; z-index:20;
+    background:linear-gradient(180deg,#0b1020 70%,rgba(11,16,32,.92));
+    border-bottom:1px solid var(--line);
+    padding:10px 0 12px;
+    backdrop-filter:blur(6px);
+  }
+  .brandline{display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:8px}
+  .brand{font-size:13px; color:var(--dim); letter-spacing:.2px}
+  .live{display:flex; align-items:center; gap:6px; font-size:12px; color:var(--dim)}
+  .dot{width:7px;height:7px;border-radius:50%;background:var(--green); box-shadow:0 0 0 3px rgba(34,197,94,.15)}
+  .dot.off{background:var(--amber); box-shadow:0 0 0 3px rgba(245,158,11,.15)}
+
+  .signal{
+    display:flex; align-items:center; gap:10px;
+    border-radius:16px; padding:12px 14px;
+    border:1px solid var(--line); background:var(--card);
+  }
+  .signal .badge{
+    flex:0 0 auto; font-weight:800; font-size:15px; padding:7px 14px; border-radius:999px;
+    color:#06210f; background:var(--green);
+  }
+  .signal.mixed .badge{color:#2b1a00; background:var(--amber)}
+  .signal.red .badge{color:#2b0707; background:var(--red)}
+  .signal .why{font-size:12.5px; color:var(--dim); line-height:1.45}
+
+  .clockrow{display:flex; align-items:baseline; justify-content:space-between; gap:10px; margin-top:10px}
+  .clock{font-size:15px; font-weight:700}
+  .clock small{font-weight:500; color:var(--dim); font-size:12px; margin-inline-start:6px}
+  .cd{font-size:26px; font-weight:800; letter-spacing:.5px; font-variant-numeric:tabular-nums}
+  .cd.zero{color:var(--green)}
+  .subtime{font-size:11.5px; color:var(--dim); margin-top:2px}
+  .progress{height:3px; background:#1d2439; border-radius:3px; overflow:hidden; margin-top:10px}
+  .progress > i{display:block; height:100%; width:0; background:linear-gradient(90deg,var(--gold),var(--green)); transition:width .4s ease}
+
+  /* ===== cards ===== */
+  .cards{display:grid; gap:10px; margin-top:14px}
+  .card{
+    background:var(--card); border:1px solid var(--line); border-radius:16px; padding:13px 14px;
+    position:relative; overflow:hidden;
+  }
+  .card::before{content:""; position:absolute; inset-inline-start:0; top:0; bottom:0; width:4px; background:#2b3350}
+  .card.up::before{background:var(--green)} .card.down::before{background:var(--red)} .card.na::before{background:var(--amber)}
+  .chead{display:flex; align-items:flex-start; justify-content:space-between; gap:8px}
+  .ctitle{font-size:14.5px; font-weight:700}
+  .ctitle .tk{display:block; font-size:11px; color:var(--dim); font-weight:500; margin-top:2px; direction:ltr; text-align:right}
+  .cval{font-size:24px; font-weight:800; margin-top:6px; font-variant-numeric:tabular-nums}
+  .cchg{font-size:14px; font-weight:700; margin-top:2px}
+  .up .cchg,.up .cval{color:#4ade80} .down .cchg,.down .cval{color:#f87171}
+  .chip{font-size:11px; font-weight:700; padding:4px 9px; border-radius:999px; white-space:nowrap; border:1px solid transparent}
+  .chip.g{color:#4ade80; background:rgba(34,197,94,.12); border-color:rgba(34,197,94,.35)}
+  .chip.r{color:#f87171; background:rgba(239,68,68,.12); border-color:rgba(239,68,68,.35)}
+  .chip.a{color:#fbbf24; background:rgba(245,158,11,.12); border-color:rgba(245,158,11,.35)}
+  .chip.n{color:var(--dim); background:rgba(152,162,189,.1); border-color:rgba(152,162,189,.25)}
+  .cmeta{font-size:11.5px; color:var(--dim); margin-top:8px; display:flex; flex-wrap:wrap; gap:4px 10px}
+  .cmeta b{color:#c3cbe0; font-weight:600}
+  .note{font-size:11.5px; color:var(--dim); margin-top:7px; line-height:1.45}
+  .na .cval{font-size:16px; color:var(--amber); font-weight:700}
+  .btn{
+    display:inline-flex; align-items:center; gap:6px; margin-top:9px;
+    font-size:13px; font-weight:700; padding:9px 13px; border-radius:11px;
+    background:#202a45; color:#cfe0ff; border:1px solid #2c3550;
+  }
+  .skeleton{height:22px; width:120px; border-radius:6px; background:linear-gradient(90deg,#1b2237,#232c47,#1b2237); background-size:200% 100%; animation:sh 1.2s infinite}
+  @keyframes sh{0%{background-position:200% 0}100%{background-position:-200% 0}}
+
+  /* ===== footer ===== */
+  footer{margin-top:18px; border-top:1px solid var(--line); padding-top:12px}
+  footer h3{font-size:12.5px; color:var(--dim); font-weight:700; margin:0 0 8px}
+  .srclist{display:grid; gap:6px; font-size:12.5px}
+  .srclist a{display:flex; justify-content:space-between; gap:8px; padding:9px 11px; border:1px solid var(--line); border-radius:11px; background:var(--card2); color:#cfe0ff}
+  .srclist span{color:var(--dim); font-size:11.5px}
+  .disclaimer{font-size:11px; color:#7c869f; margin-top:12px; line-height:1.55}
+  .refresh{margin-top:10px; width:100%; padding:11px; border-radius:12px; border:1px solid #2c3550; background:#1b2338; color:#dbe3f7; font-size:13.5px; font-weight:700; font-family:inherit}
+  .refresh:active{background:#243050}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap">
+    <div class="brandline">
+      <div class="brand">لوحة قبل الفتح · السوق الهندي</div>
+      <div class="live"><span class="dot" id="liveDot"></span><span id="liveTxt">بيتحدث</span></div>
+    </div>
+
+    <div class="signal" id="signalBox">
+      <div class="badge" id="signalBadge">...</div>
+      <div class="why" id="signalWhy">بنقرأ الفيوتشرز والـVIX وGIFT نيفتي…</div>
+    </div>
+
+    <div class="clockrow">
+      <div>
+        <div class="clock" id="clockMain">--:--</div>
+        <div class="subtime" id="clockSub">بتوقيت القاهرة</div>
+      </div>
+      <div style="text-align:left">
+        <div class="cd" id="countdown">--:--:--</div>
+        <div class="subtime" id="countdownLabel">للفتح</div>
+      </div>
+    </div>
+    <div class="progress"><i id="progBar"></i></div>
+  </div>
+</header>
+
+<main class="wrap">
+  <div class="cards">
+
+    <!-- 1. Dow futures -->
+    <section class="card" id="card-dow">
+      <div class="chead">
+        <div>
+          <div class="ctitle">فيوتشرز داو جونز <span class="tk">YM=F · CBOT</span></div>
+        </div>
+        <span class="chip n" id="chip-dow">…</span>
+      </div>
+      <div class="cval" id="val-dow"><div class="skeleton"></div></div>
+      <div class="cchg num" id="chg-dow"></div>
+      <div class="cmeta" id="meta-dow"></div>
+    </section>
+
+    <!-- 2. Nasdaq futures -->
+    <section class="card" id="card-nq">
+      <div class="chead">
+        <div>
+          <div class="ctitle">فيوتشرز ناسداك ١٠٠ <span class="tk">NQ=F · CME</span></div>
+        </div>
+        <span class="chip n" id="chip-nq">…</span>
+      </div>
+      <div class="cval" id="val-nq"><div class="skeleton"></div></div>
+      <div class="cchg num" id="chg-nq"></div>
+      <div class="cmeta" id="meta-nq"></div>
+    </section>
+
+    <!-- 3. India VIX -->
+    <section class="card" id="card-vix">
+      <div class="chead">
+        <div>
+          <div class="ctitle">الهند VIX (الخوف) <span class="tk">INDIAVIX · NSE</span></div>
+        </div>
+        <span class="chip n" id="chip-vix">…</span>
+      </div>
+      <div class="cval" id="val-vix"><div class="skeleton"></div></div>
+      <div class="cchg num" id="chg-vix"></div>
+      <div class="cmeta" id="meta-vix"></div>
+      <div class="note" id="note-vix">تحت ١٥ = سوق هادي ومستقر. فوق ٢٠ = قلق.</div>
+    </section>
+
+    <!-- 4. GIFT NIFTY -->
+    <section class="card" id="card-gift">
+      <div class="chead">
+        <div>
+          <div class="ctitle">جيفت نيفتي (بري‑ماركت) <span class="tk">GIFT NIFTY · NSE IX</span></div>
+        </div>
+        <span class="chip n" id="chip-gift">…</span>
+      </div>
+      <div class="cval" id="val-gift"><div class="skeleton"></div></div>
+      <div class="cchg num" id="chg-gift"></div>
+      <div class="cmeta" id="meta-gift"></div>
+    </section>
+
+    <!-- 5. Advances / declines -->
+    <section class="card na" id="card-ad">
+      <div class="chead">
+        <div>
+          <div class="ctitle">الصعود والهبوط في NSE <span class="tk">ADVANCES / DECLINES</span></div>
+        </div>
+        <span class="chip a">مش متاح</span>
+      </div>
+      <div class="cval">الرقم ده ما بنقدرش نجيبه من المتصفح</div>
+      <div class="note">NSE ما بتسمحش للصفحات تقرأ الأرقام دي مباشرة، وما في مصدر مجاني موثوق. بنسيبك على المصدر نفسه بدل ما نخترع رقم.</div>
+      <a class="btn" href="https://www.nseindia.com/market-data/live-market-indices" target="_blank" rel="noopener">افتح NSE ↗</a>
+    </section>
+  </div>
+
+  <button class="refresh" id="refreshBtn">حدّث الأرقام هسع</button>
+
+  <footer>
+    <h3>المصادر (كلها مجانية، بدون مفتاح)</h3>
+    <div class="srclist">
+      <a href="https://www.cnbc.com/pre-markets/" target="_blank" rel="noopener">فيوتشرز داو وناسداك <span>CNBC</span></a>
+      <a href="https://www.tradingview.com/symbols/NSE-INDIAVIX/" target="_blank" rel="noopener">الهند VIX <span>TradingView</span></a>
+      <a href="https://www.tradingview.com/symbols/NSEIX-NIFTY1!/" target="_blank" rel="noopener">جيفت نيفتي <span>TradingView</span></a>
+      <a href="https://www.nseindia.com/market-data/live-market-indices" target="_blank" rel="noopener">الصعود والهبوط <span>NSE</span></a>
+      <a href="https://www.investing.com/indices/us-30-futures" target="_blank" rel="noopener">داو فيوتشرز (بديل) <span>Investing.com</span></a>
+    </div>
+    <div class="disclaimer">
+      الصفحة دي بتقرأ من مصادر عامة مجانية كل دقيقة. لو مصدر ما ردّ، الكارت بيقول «مش متاح» وبيعطيك لينك المصدر — ما بنحطش رقم تقريبي ولا رقم قديم على إنه حي.
+      أوقات السوق: الفتح ٩:١٥ صباحاً بتوقيت الهند = ٥:٤٥ صباحاً بتوقيت القاهرة (٦:٤٥ في الصيف، لما مصر تكون على التوقيت الصيفي). العطلات الرسمية في NSE بتأجل الفتح.
+      ده مش نصيحة استثمارية.
+    </div>
+  </footer>
+</main>
+
+<script>
+(function(){
+  "use strict";
+
+  var IST_MIN = 330;                 // India = UTC+5:30 (no DST)
+  var OPEN_MIN = 9*60 + 15;          // 09:15 IST
+  var CLOSE_MIN = 15*60 + 30;        // 15:30 IST
+
+  var state = {
+    dow: null, nq: null, vix: null, gift: null,
+    lastRun: null, ok: false
+  };
+
+  function $(id){ return document.getElementById(id); }
+  function fmt(n, d){
+    if (n === null || n === undefined || isNaN(n)) return "—";
+    return Number(n).toLocaleString("en-US", {minimumFractionDigits:d, maximumFractionDigits:d});
+  }
+  function pct(n){
+    if (n === null || n === undefined || isNaN(n)) return "—";
+    var s = n > 0 ? "+" : (n < 0 ? "" : "");
+    return s + n.toFixed(2) + "%";
+  }
+  // IST wall clock as a Date whose UTC getters give IST fields
+  function istDate(ms){ return new Date((ms || Date.now()) + IST_MIN*60000); }
+  function istMinutes(ms){ var d = istDate(ms); return d.getUTCHours()*60 + d.getUTCMinutes() + d.getUTCSeconds()/60; }
+  function istDay(ms){ return istDate(ms).getUTCDay(); }   // 0=Sun
+  function hhmmss(ms){
+    if (ms < 0) ms = 0;
+    var t = Math.floor(ms/1000), h = Math.floor(t/3600), m = Math.floor((t%3600)/60), s = t%60;
+    return String(h).padStart(2,"0")+":"+String(m).padStart(2,"0")+":"+String(s).padStart(2,"0");
+  }
+  function cairoTime(ms){
+    try{
+      return new Intl.DateTimeFormat("ar-EG", {timeZone:"Africa/Cairo", hour:"2-digit", minute:"2-digit", hour12:true}).format(new Date(ms));
+    }catch(e){
+      return new Intl.DateTimeFormat("en-GB", {timeZone:"Africa/Cairo", hour:"2-digit", minute:"2-digit", hour12:true}).format(new Date(ms));
+    }
+  }
+  function istTime(ms){
+    try{
+      return new Intl.DateTimeFormat("en-GB", {timeZone:"Asia/Kolkata", hour:"2-digit", minute:"2-digit", hour12:false}).format(new Date(ms));
+    }catch(e){ return "--:--"; }
+  }
+
+  // next open / current session
+  function sessionInfo(nowMs){
+    var d = istDate(nowMs);
+    var y = d.getUTCFullYear(), mo = d.getUTCMonth(), da = d.getUTCDate();
+    var mins = istMinutes(nowMs), day = istDay(nowMs);
+    var weekday = (day >= 1 && day <= 5);
+    // today's open/close in UTC ms: IST 09:15 -> UTC 03:45
+    var openMs = Date.UTC(y, mo, da, 3, 45, 0);
+    var closeMs = Date.UTC(y, mo, da, 10, 0, 0);
+    if (weekday && nowMs >= openMs && nowMs < closeMs){
+      return {state:"open", targetMs: closeMs, label:"للقفل", openMs:openMs, closeMs:closeMs};
+    }
+    // find next weekday open
+    for (var i = 0; i < 8; i++){
+      var cd = new Date(Date.UTC(y, mo, da + i, 3, 45, 0));
+      var wd = cd.getUTCDay();
+      if (wd === 0 || wd === 6) continue;
+      if (cd.getTime() > nowMs) return {state:"pre", targetMs: cd.getTime(), label:"للفتح", openMs: cd.getTime()};
+    }
+    return {state:"pre", targetMs: nowMs + 86400000, label:"للفتح"};
+  }
+
+  function tickClock(){
+    var now = Date.now();
+    var info = sessionInfo(now);
+    $("clockMain").textContent = cairoTime(now);
+    $("clockSub").textContent = "بتوقيت القاهرة · الهند " + istTime(now);
+    var left = info.targetMs - now;
+    $("countdown").textContent = hhmmss(left);
+    $("countdownLabel").textContent = info.state === "open" ? "باقي للسوق يقفل" : "باقي لفتح السوق";
+    $("countdown").className = "cd" + (left < 60000 ? " zero" : "");
+
+    // progress across the pre-market window (from previous close to open) or session
+    var p = 0;
+    if (info.state === "open" && info.openMs && info.closeMs){
+      p = (now - info.openMs) / (info.closeMs - info.openMs);
+    } else if (info.state === "pre" && info.openMs){
+      var windowMs = 12*3600000; // last 12h before open
+      p = 1 - Math.min(1, (info.targetMs - now) / windowMs);
+    }
+    $("progBar").style.width = Math.max(2, Math.min(100, p*100)) + "%";
+  }
+
+  function setChip(id, kind, text){
+    var el = $("chip-" + id);
+    el.className = "chip " + kind;
+    el.textContent = text;
+  }
+
+  function renderCard(key){
+    var s = state[key];
+    var card = $("card-" + key), valEl = $("val-" + key), chgEl = $("chg-" + key), metaEl = $("meta-" + key);
+    if (!s){ return; }
+    card.classList.remove("up","down","na");
+    if (s.error){
+      card.classList.add("na");
+      valEl.textContent = "مش متاح دلوقتي";
+      valEl.style.fontSize = "16px";
+      chgEl.textContent = "";
+      setChip(key, "a", "مش متاح");
+      metaEl.innerHTML = 'المصدر ما ردّ. <a href="' + s.link + '" target="_blank" rel="noopener">افتح المصدر ↗</a>';
+      return;
+    }
+    valEl.style.fontSize = "";
+    if (s.dir > 0) card.classList.add("up");
+    else if (s.dir < 0) card.classList.add("down");
+    valEl.textContent = s.value;
+    chgEl.textContent = s.chg || "";
+    if (s.chip) setChip(key, s.chipKind, s.chip);
+    var bits = [];
+    if (s.updated) bits.push("<b>" + s.updated + "</b>");
+    if (s.extra) bits.push(s.extra);
+    if (s.src) bits.push(s.src);
+    metaEl.innerHTML = bits.join(" · ");
+  }
+
+  // ---------- sources ----------
+  function withTimeout(promise, ms){
+    return new Promise(function(resolve, reject){
+      var t = setTimeout(function(){ reject(new Error("timeout")); }, ms);
+      promise.then(function(v){ clearTimeout(t); resolve(v); }, function(e){ clearTimeout(t); reject(e); });
+    });
+  }
+
+  function fetchCnbc(){
+    var syms = "%40DJ.1%7C%40ND.1";
+    var url = "https://quote.cnbc.com/quote-html-webservice/restQuote/symbolType/symbol?symbols=" + syms +
+              "&requestMethod=itv&noform=1&partnerId=2&fund=1&exthrs=1&output=json&events=1&_=" + Date.now();
+    return withTimeout(fetch(url, {cache:"no-store"}), 12000).then(function(r){
+      if (!r.ok) throw new Error("HTTP " + r.status);
+      return r.json();
+    }).then(function(j){
+      var arr = (j.FormattedQuoteResult && j.FormattedQuoteResult.FormattedQuote) || [];
+      var out = {};
+      arr.forEach(function(q){
+        if (q.code !== 0) return;
+        var last = parseFloat(String(q.last || "").replace(/,/g,""));
+        var cp = parseFloat(String(q.change_pct || "").replace(/[%+,\s]/g,""));
+        if (isNaN(last)) return;
+        var upd = null;
+        if (q.last_time){
+          var t = Date.parse(q.last_time);
+          if (!isNaN(t)) upd = t;
+        }
+        out[q.symbol] = {last:last, pct: isNaN(cp) ? null : cp, t:upd, status:q.curmktstatus, name:q.name};
+      });
+      return out;
+    });
+  }
+
+  function fetchTvOne(symbol, fields){
+    var url = "https://scanner.tradingview.com/symbol?symbol=" + encodeURIComponent(symbol) +
+              "&fields=" + encodeURIComponent(fields) + "&no_404=true&_=" + Date.now();
+    return withTimeout(fetch(url, {cache:"no-store"}), 12000).then(function(r){
+      if (!r.ok) throw new Error("HTTP " + r.status);
+      return r.json();
+    });
+  }
+
+  function refresh(){
+    var jobs = [];
+
+    // 1) Dow + Nasdaq futures from CNBC
+    jobs.push(fetchCnbc().then(function(q){
+      var d = q["@DJ.1"], n = q["@ND.1"];
+      if (d){
+        state.dow = {value: fmt(d.last, 2), chg: pct(d.pct), dir: (d.pct||0),
+          chip: (d.pct||0) > 0 ? "أخضر" : ((d.pct||0) < 0 ? "أحمر" : "ثابت"),
+          chipKind: (d.pct||0) > 0 ? "g" : ((d.pct||0) < 0 ? "r" : "n"),
+          updated: d.t ? cairoTime(d.t) + " القاهرة" : null, src:"CNBC",
+          extra: d.name || ""};
+      } else { state.dow = {error:true, link:"https://www.investing.com/indices/us-30-futures"}; }
+      if (n){
+        state.nq = {value: fmt(n.last, 2), chg: pct(n.pct), dir: (n.pct||0),
+          chip: (n.pct||0) > 0 ? "أخضر" : ((n.pct||0) < 0 ? "أحمر" : "ثابت"),
+          chipKind: (n.pct||0) > 0 ? "g" : ((n.pct||0) < 0 ? "r" : "n"),
+          updated: n.t ? cairoTime(n.t) + " القاهرة" : null, src:"CNBC",
+          extra: n.name || ""};
+      } else { state.nq = {error:true, link:"https://www.investing.com/indices/nq-100-futures"}; }
+    }).catch(function(){
+      state.dow = {error:true, link:"https://www.investing.com/indices/us-30-futures"};
+      state.nq  = {error:true, link:"https://www.investing.com/indices/nq-100-futures"};
+    }));
+
+    // 2) India VIX + GIFT NIFTY from TradingView (GET, no preflight)
+    jobs.push(fetchTvOne("NSE:INDIAVIX", "close,change,change_abs,high,low,open,update_mode").then(function(v){
+      if (v && typeof v.close === "number"){
+        var lvl = v.close;
+        var chgTxt = (v.change === 0 || v.change === null || v.change === undefined) ? "" : pct(v.change);
+        state.vix = {
+          value: fmt(lvl, 2), chg: chgTxt, dir: lvl < 15 ? 1 : (lvl >= 20 ? -1 : 0),
+          chip: lvl < 15 ? "مستقر" : (lvl >= 20 ? "قلق" : "متوسط"),
+          chipKind: lvl < 15 ? "g" : (lvl >= 20 ? "r" : "a"),
+          updated: "قراءة " + cairoTime(Date.now()) + " القاهرة",
+          extra: (chgTxt ? "المدى اليومي " : "التغيير اليومي مش منشور في المصدر المجاني · المدى ") + fmt(v.low,2) + " – " + fmt(v.high,2),
+          src: "TradingView"
+        };
+        $("note-vix").textContent = lvl < 15
+          ? "تحت ١٥ = سوق هادي ومستقر. القيمة " + fmt(lvl,2) + "."
+          : (lvl >= 20 ? "فوق ٢٠ = قلق في السوق. القيمة " + fmt(lvl,2) + "."
+                       : "بين ١٥ و٢٠ = قلق متوسط. القيمة " + fmt(lvl,2) + ".");
+      } else {
+        state.vix = {error:true, link:"https://www.tradingview.com/symbols/NSE-INDIAVIX/"};
+      }
+    }).catch(function(){
+      state.vix = {error:true, link:"https://www.tradingview.com/symbols/NSE-INDIAVIX/"};
+    }));
+
+    jobs.push(fetchTvOne("NSEIX:NIFTY1!", "close,change,change_abs,high,low,update_mode").then(function(g){
+      if (g && typeof g.close === "number"){
+        state.gift = {
+          value: fmt(g.close, 2), chg: pct(g.change), dir: g.change || 0,
+          chip: (g.change||0) > 0 ? "أخضر" : ((g.change||0) < 0 ? "أحمر" : "ثابت"),
+          chipKind: (g.change||0) > 0 ? "g" : ((g.change||0) < 0 ? "r" : "n"),
+          updated: "قراءة " + cairoTime(Date.now()) + " القاهرة",
+          extra: (typeof g.change_abs === "number" ? "التغيير " + fmt(g.change_abs,2) + " نقطة" : ""),
+          src: "TradingView"
+        };
+      } else {
+        state.gift = {error:true, link:"https://www.tradingview.com/symbols/NSEIX-NIFTY1!/"};
+      }
+    }).catch(function(){
+      state.gift = {error:true, link:"https://www.tradingview.com/symbols/NSEIX-NIFTY1!/"};
+    }));
+
+    return Promise.all(jobs).then(function(){
+      ["dow","nq","vix","gift"].forEach(renderCard);
+      computeSignal();
+      state.lastRun = Date.now();
+      $("liveTxt").textContent = "آخر تحديث " + cairoTime(state.lastRun);
+      $("liveDot").className = "dot";
+    });
+  }
+
+  function computeSignal(){
+    var score = 0, n = 0, parts = [];
+    function add(ok, label, words){ if (ok === null) return; n++; if (ok > 0) score++; else if (ok < 0) score--; parts.push(label + " " + (words ? words(ok) : (ok > 0 ? "↑" : (ok < 0 ? "↓" : "=")))); }
+    if (state.dow && !state.dow.error){ add(state.dow.dir, "داو"); }
+    if (state.nq && !state.nq.error){ add(state.nq.dir, "ناسداك"); }
+    if (state.vix && !state.vix.error){
+      var lvl = parseFloat(String(state.vix.value).replace(/,/g,""));
+      add(isNaN(lvl) ? null : (lvl < 15 ? 1 : (lvl >= 20 ? -1 : 0)), "VIX", function(ok){ return ok > 0 ? "هادي" : (ok < 0 ? "قلق" : "متوسط"); });
+    }
+    if (state.gift && !state.gift.error){ add(state.gift.dir, "جيفت نيفتي"); }
+
+    var box = $("signalBox"), badge = $("signalBadge"), why = $("signalWhy");
+    box.classList.remove("mixed","red");
+    if (n === 0){
+      badge.textContent = "مش متاح";
+      box.classList.add("mixed");
+      why.textContent = "ما قدرنا نقرأ ولا مصدر دلوقتي. جرب زر التحديث أو افتح المصادر تحت.";
+      return;
+    }
+    if (score >= 2){ badge.textContent = "أخضر"; }
+    else if (score <= -2){ badge.textContent = "أحمر"; box.classList.add("red"); }
+    else { badge.textContent = "مختلط"; box.classList.add("mixed"); }
+    why.textContent = parts.join(" · ") + "  —  (" + n + " من ٤ مصادر اتقرأت)";
+  }
+
+  // init
+  $("refreshBtn").addEventListener("click", function(){
+    $("liveTxt").textContent = "بيحدّث…";
+    $("liveDot").className = "dot off";
+    refresh();
+  });
+
+  tickClock();
+  setInterval(tickClock, 1000);
+  refresh();
+  setInterval(refresh, 60000);
+})();
+</script>
+</body>
+</html>
