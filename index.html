@@ -47,7 +47,7 @@
   .signal.red .badge{color:#2b0707; background:var(--red)}
   .why{font-size:12.5px; color:var(--dim); line-height:1.5; min-width:0; flex:1 1 auto}
   .counts{color:#dbe3f7; font-weight:700; font-size:12.5px}
-  .counts .u{color:#f87171} .counts .d{color:#4ade80} .counts .n{color:#98a2bd}
+  .counts .u{color:#4ade80} .counts .d{color:#f87171} .counts .n{color:#98a2bd}
   .pctnote{font-size:11.5px; color:var(--dim); margin-top:2px}
   .pctnote b{color:#e6ebf7; font-weight:700}
   .readnote{font-size:11.5px; color:#fbbf24; background:rgba(245,158,11,.09); border:1px solid rgba(245,158,11,.28); border-radius:10px; padding:7px 10px; margin-top:8px; line-height:1.45}
@@ -389,10 +389,10 @@
   function renderUsd(){
     var u = state.usd;
     if (!u){ unavailable("usd", "الدولار", "https://www.tradingview.com/symbols/USDEGP/"); return; }
-    // الدولار طالع = أحمر (وحش للجنيه)، نازل = أخضر
-    var dir = isNum(u.change) ? (u.change > 0 ? "down" : (u.change < 0 ? "up" : "")) : "";
+    // ألوان عادية: طالع = أخضر، نازل = أحمر
+    var dir = isNum(u.change) ? (u.change > 0 ? "up" : (u.change < 0 ? "down" : "")) : "";
     setCard("usd", dir, u.change > 0 ? "الدولار طالع" : (u.change < 0 ? "الدولار نازل" : "شبه ثابت"),
-            u.change > 0 ? "r" : (u.change < 0 ? "g" : "n"));
+            u.change > 0 ? "g" : (u.change < 0 ? "r" : "n"));
     $("val-usd").innerHTML = fmt(u.close, 2) + ' <span class="u">جنيه</span>';
     $("chg-usd").textContent = pct(u.change) + "  (" + signed(u.change_abs, 2) + " جنيه)";
     var m = $("meta-usd"); m.innerHTML = "";
@@ -420,13 +420,13 @@
       var el = $(p[0]);
       if (!isNum(p[1])){ el.textContent = "—"; el.className = "v n"; return; }
       el.textContent = pct(p[1]);
-      el.className = "v " + (p[1] > 0 ? "r" : (p[1] < 0 ? "g" : "n"));
+      el.className = "v " + (p[1] > 0 ? "g" : (p[1] < 0 ? "r" : "n"));
     });
     var pc = (isNum(u.close) && isNum(u.change_abs)) ? u.close - u.change_abs : null;
     $("prev-close").textContent = isNum(pc) ? fmt(pc, 2) : "—";
     var w = u["Perf.W"];
     setCard("trend", "", isNum(w) ? (w > 0 ? "الأسبوع: الدولار طالع" : (w < 0 ? "الأسبوع: الدولار نازل" : "الأسبوع: ثابت")) : "…",
-            isNum(w) ? (w > 0 ? "r" : (w < 0 ? "g" : "n")) : "n");
+            isNum(w) ? (w > 0 ? "g" : (w < 0 ? "r" : "n")) : "n");
   }
 
   function renderGold(){
@@ -518,8 +518,8 @@
     var total = items.length;
     var tilt = up > dn ? 1 : (dn > up ? -1 : 0);
 
-    if (tilt > 0){ box.className = "signal red";   badge.innerHTML = "الميل<br>لفوق"; }
-    else if (tilt < 0){ box.className = "signal green"; badge.innerHTML = "الميل<br>لتحت"; }
+    if (tilt > 0){ box.className = "signal green"; badge.innerHTML = "الميل<br>لفوق"; }
+    else if (tilt < 0){ box.className = "signal red";   badge.innerHTML = "الميل<br>لتحت"; }
     else { box.className = "signal"; badge.innerHTML = "الميل<br>متعادل"; }
 
     countsEl.innerHTML =
@@ -535,7 +535,7 @@
     else pctEl.innerHTML = "العدّ متساوي (" + up + " لفوق، " + dn + " لتحت، " + nt + " محايد من " + total + ")، فالميل متعادل. " + PCT + ".";
 
     linesEl.innerHTML = items.map(function(i){
-      var c = i.dir > 0 ? "r" : (i.dir < 0 ? "g" : "a");
+      var c = i.dir > 0 ? "g" : (i.dir < 0 ? "r" : "a");
       var w = i.dir > 0 ? "لفوق" : (i.dir < 0 ? "لتحت" : "محايد");
       var reason = i.dir > 0 ? i.up : (i.dir < 0 ? i.down : i.flat);
       return '<div class="line"><span class="pd ' + c + '"></span><span><b>' + w + '</b> · ' + i.name +
