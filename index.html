@@ -365,6 +365,7 @@
       return r.json();
     }).then(function(d){
       if (!d || typeof d !== "object" || !isNum(d.close)) throw new Error("لا يوجد رقم");
+      d._at = Date.now();          // وقت ما الصفحة سألت المصدر
       return d;
     });
   }
@@ -382,8 +383,15 @@
     $("chg-" + id).textContent = "";
     $("meta-" + id).innerHTML = 'المصدر ما ردّش على الطلب. <a href="' + link + '" target="_blank" rel="noopener">افتح المصدر بنفسك ↗</a>';
   }
-  function stamp(el, t){
-    el.insertAdjacentHTML("beforeend", '<span>آخر تحديث <b class="num">' + clockCairo(t) + "</b> القاهرة</span>");
+  function stamp(el, fetchMs, priceSec){
+    var html = "";
+    if (isNum(priceSec) && priceSec > 0){
+      html += '<span>وقت السعر <b class="num">' + clockCairo(priceSec*1000).slice(0,5) + "</b> القاهرة</span>";
+    }
+    if (isNum(fetchMs)){
+      html += '<span>اتفحص الساعة <b class="num">' + clockCairo(fetchMs) + "</b> القاهرة</span>";
+    }
+    el.insertAdjacentHTML("beforeend", html);
   }
 
   function renderUsd(){
@@ -397,7 +405,7 @@
     $("chg-usd").textContent = pct(u.change) + "  (" + signed(u.change_abs, 2) + " جنيه)";
     var m = $("meta-usd"); m.innerHTML = "";
     m.insertAdjacentHTML("beforeend", '<span>حي · <b>TradingView</b></span>');
-    stamp(m, state.t);
+    stamp(m, u._at, u.update_time);
 
     if (isNum(u.price_52_week_low) && isNum(u.price_52_week_high) && u.price_52_week_high > u.price_52_week_low){
       var pos = (u.close - u.price_52_week_low) / (u.price_52_week_high - u.price_52_week_low);
@@ -449,7 +457,7 @@
     var m = $("meta-gold"); m.innerHTML = "";
     m.insertAdjacentHTML("beforeend", "<span>عيار ٢٤: <b class=\"num\">" + fmt(gram24,0) + "</b> · عيار ١٨: <b class=\"num\">" + fmt(g18,0) + "</b></span>");
     m.insertAdjacentHTML("beforeend", "<span>أونصة: <b class=\"num\">" + fmt(g.close,2) + "</b> $</span>");
-    stamp(m, state.t);
+    stamp(m, g._at, g.update_time);
     $("formula-gold").textContent = fmt(g.close,2) + " × " + fmt(u.close,2) + " ÷ " + OZ_GRAM + " × 0.875 = " + fmt(g21,0) + " ج";
   }
 
@@ -468,7 +476,7 @@
     }
     if (isNum(e["Perf.W"])) m.insertAdjacentHTML("beforeend", "<span>أسبوع <b class=\"num\">" + pct(e["Perf.W"]) + "</b></span>");
     if (isNum(e["Perf.1M"])) m.insertAdjacentHTML("beforeend", "<span>شهر <b class=\"num\">" + pct(e["Perf.1M"]) + "</b></span>");
-    stamp(m, state.t);
+    stamp(m, e._at, e.update_time);
   }
 
   /* ---------- signal ---------- */
@@ -483,55 +491,77 @@
     var box = $("signalBox"), badge = $("signalBadge");
     var countsEl = $("signalCounts"), pctEl = $("signalPct"), linesEl = $("signalLines");
 
-    var items = [];
-    if (u){
-      items.push({dir: sgn(u.change, 0.10), name:"الدولار النهاردة", val: pct(u.change) + " (" + signed(u.change_abs,2) + " ج)",
-        up:"زاد النهاردة", down:"نزل النهاردة", flat:"شبه واقف"});
-      items.push({dir: sgn(u["Perf.W"], 0.5), name:"الدولار آخر أسبوع", val: pct(u["Perf.W"]),
-        up:"زاد خلال الأسبوع", down:"نزل خلال الأسبوع", flat:"ثابت خلال الأسبوع"});
-      items.push({dir: sgn(u["Perf.1M"], 1.0), name:"الدولار آخر شهر", val: pct(u["Perf.1M"]),
-        up:"اتجاه صاعد خلال الشهر", down:"اتجاه نازل خلال الشهر", flat:"مفيش اتجاه خلال الشهر"});
+    var items = [], missing = [];
+    function add(dir, name, val, upT, downT, flatT){
+      items.push({dir:dir, name:name, val:val, up:upT, down:downT, flat:flatT});
     }
+
+    if (u){
+      if (isNum(u.change))
+        add(sgn(u.change, 0.10), "الدولار النهاردة", pct(u.change) + " (" + signed(u.change_abs,2) + " ج)",
+            "زاد النهاردة", "نزل النهاردة", "شبه واقف");
+      else missing.push("الدولار النهاردة");
+
+      if (isNum(u["Perf.W"]))
+        add(sgn(u["Perf.W"], 0.5), "الدولار آخر أسبوع", pct(u["Perf.W"]),
+            "زاد خلال الأسبوع", "نزل خلال الأسبوع", "ثابت خلال الأسبوع");
+      else missing.push("الدولار آخر أسبوع");
+
+      if (isNum(u["Perf.1M"]))
+        add(sgn(u["Perf.1M"], 1.0), "الدولار آخر شهر", pct(u["Perf.1M"]),
+            "اتجاه صاعد خلال الشهر", "اتجاه نازل خلال الشهر", "مفيش اتجاه خلال الشهر");
+      else missing.push("الدولار آخر شهر");
+
+      if (isNum(u.price_52_week_low) && isNum(u.price_52_week_high) && u.price_52_week_high > u.price_52_week_low){
+        var pos = (u.close - u.price_52_week_low) / (u.price_52_week_high - u.price_52_week_low);
+        add(pos > 0.85 ? 1 : (pos < 0.15 ? -1 : 0), "موقعه في مدى ٥٢ أسبوع", Math.round(pos*100) + "%",
+            "قريب من أعلى مدى السنة", "قريب من أقل مدى السنة", "في نص مدى السنة");
+      } else missing.push("موقعه في مدى ٥٢ أسبوع");
+    } else {
+      missing.push("سعر الدولار نفسه");
+    }
+
     var ctx = "";
     if (e && isNum(e.change)){
       ctx = '<div class="line"><span class="pd a"></span><span>للسياق · البورصة EGX30 <span class="num">' + pct(e.change) +
             '</span> · بره العدّ، لأنها مش مقياس مباشر للدولار</span></div>';
     }
-    if (u && isNum(u.price_52_week_low) && isNum(u.price_52_week_high) && u.price_52_week_high > u.price_52_week_low){
-      var pos = (u.close - u.price_52_week_low) / (u.price_52_week_high - u.price_52_week_low);
-      var dp = pos > 0.85 ? 1 : (pos < 0.15 ? -1 : 0);
-      items.push({dir: dp, name:"موقعه في مدى ٥٢ أسبوع", val: Math.round(pos*100) + "%",
-        up:"قريب من أعلى مدى السنة", down:"قريب من أقل مدى السنة", flat:"في نص مدى السنة"});
-    }
+
+    var missHtml = missing.map(function(nm){
+      return '<div class="line"><span class="pd a"></span><span><b>مش متاح</b> · ' + nm +
+             ' · المصدر ما رجّعش القراءة، فمش داخلة العدّ</span></div>';
+    }).join("");
 
     if (!items.length){
       box.className = "signal";
       badge.innerHTML = "الميل<br>مش معروف";
-      countsEl.textContent = "المصادر ما ردّتش، فما فيش عدّ دلوقتي.";
+      countsEl.textContent = "ما فيش قراءات متاحة دلوقتي، فما فيش عدّ.";
       pctEl.textContent = "";
-      linesEl.innerHTML = "";
+      linesEl.innerHTML = missHtml;
       return;
     }
 
+    function cnt(n){ return n === 1 ? "قراءة واحدة" : (n === 2 ? "قراءتين" : (n <= 10 ? n + " قراءات" : n + " قراءة")); }
     var up = 0, dn = 0, nt = 0;
     items.forEach(function(i){ if (i.dir > 0) up++; else if (i.dir < 0) dn++; else nt++; });
     var total = items.length;
     var tilt = up > dn ? 1 : (dn > up ? -1 : 0);
 
-    if (tilt > 0){ box.className = "signal green"; badge.innerHTML = "الميل<br>لفوق"; }
+    if (total < 2){ box.className = "signal"; badge.innerHTML = "الميل<br>مش واضح"; }
+    else if (tilt > 0){ box.className = "signal green"; badge.innerHTML = "الميل<br>لفوق"; }
     else if (tilt < 0){ box.className = "signal red";   badge.innerHTML = "الميل<br>لتحت"; }
     else { box.className = "signal"; badge.innerHTML = "الميل<br>متعادل"; }
 
     countsEl.innerHTML =
       '<span class="u">' + up + ' لفوق</span> · <span class="d">' + dn + ' لتحت</span> · ' +
-      '<span class="n">' + nt + ' محايد</span> · من ' + total + ' مؤشرات';
+      '<span class="n">' + nt + ' محايد</span> — من أصل ' + cnt(total) + ' على نفس سلسلة USD/EGP' +
+      (missing.length ? ' · <span class="n">' + (missing.length === 1 ? "قراءة مش متاحة" : (missing.length === 2 ? "قراءتين مش متاحين" : missing.length + " قراءات مش متاحة")) + ' (مش محسوبة)</span>' : '');
 
-    var pu = Math.round(up*100/total), pd2 = Math.round(dn*100/total), pn = 100 - pu - pd2;
-    var pctTxt;
     var NU = function(v){ return '<b class="num">' + v + '%</b>'; };
-    var PCT = "النسبة دي محسوبة من عدّ المؤشرات، مش من نموذج إحصائي";
-    if (tilt > 0) pctEl.innerHTML = PCT + ": " + NU(pu) + " لفوق (" + up + " من " + total + ").";
-    else if (tilt < 0) pctEl.innerHTML = PCT + ": " + NU(pd2) + " لتحت (" + dn + " من " + total + ").";
+    var PCT = "النسبة دي محسوبة من عدّ القراءات، مش من نموذج إحصائي";
+    if (total < 2) pctEl.innerHTML = "قراءة واحدة بس متاحة دلوقتي، مش كفاية لعدّ. " + PCT + ".";
+    else if (tilt > 0) pctEl.innerHTML = PCT + ": " + NU(Math.round(up*100/total)) + " لفوق (" + up + " من " + total + ").";
+    else if (tilt < 0) pctEl.innerHTML = PCT + ": " + NU(Math.round(dn*100/total)) + " لتحت (" + dn + " من " + total + ").";
     else pctEl.innerHTML = "العدّ متساوي (" + up + " لفوق، " + dn + " لتحت، " + nt + " محايد من " + total + ")، فالميل متعادل. " + PCT + ".";
 
     linesEl.innerHTML = items.map(function(i){
@@ -540,7 +570,7 @@
       var reason = i.dir > 0 ? i.up : (i.dir < 0 ? i.down : i.flat);
       return '<div class="line"><span class="pd ' + c + '"></span><span><b>' + w + '</b> · ' + i.name +
              ' <span class="num">' + i.val + '</span> · ' + reason + '</span></div>';
-    }).join("") + ctx;
+    }).join("") + ctx + missHtml;
   }
 
   /* ---------- refresh ---------- */
@@ -551,9 +581,9 @@
     $("liveDot").className = "dot off";
     $("liveTxt").textContent = "بيقرأ…";
 
-    var uF = tv(USD_SYM, "close,change,change_abs,Perf.W,Perf.1M,Perf.3M,price_52_week_high,price_52_week_low");
-    var gF = tv(GOLD_SYM, "close,change").catch(function(){ return tv(GOLD_ALT, "close,change"); });
-    var eF = tv(EGX_SYM, "close,change,change_abs,Perf.W,Perf.1M");
+    var uF = tv(USD_SYM, "close,change,change_abs,Perf.W,Perf.1M,Perf.3M,price_52_week_high,price_52_week_low,update_time");
+    var gF = tv(GOLD_SYM, "close,change,update_time").catch(function(){ return tv(GOLD_ALT, "close,change,update_time"); });
+    var eF = tv(EGX_SYM, "close,change,change_abs,Perf.W,Perf.1M,update_time");
 
     Promise.allSettled([uF, gF, eF]).then(function(res){
       state.usd  = res[0].status === "fulfilled" ? res[0].value : null;
